@@ -21,16 +21,19 @@ def split_documents(documents):
     chunks = splitter.split_documents(documents)
 
     return chunks
-
-
-if __name__ == "__main__":
+def main():
     documents = load_local_documents()
     chunks = split_documents(documents)
-
+    
     print("Total original documents:", len(documents))
     print("Total chunks created:", len(chunks))
-
+    
     for index, chunk in enumerate(chunks, start=1):
         print(f"\n--- CHUNK {index} ---")
         print("Content:", chunk.page_content)
         print("Metadata:", chunk.metadata)
+    
+
+if __name__ == "__main__":
+    main()
+    
