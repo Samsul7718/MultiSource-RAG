@@ -1,0 +1,19 @@
+# Python virtual environment
+myenv/
+.venv/
+venv/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# macOS
+.DS_Store
+
+# FAISS vector database
+backend/data/faiss_index/
