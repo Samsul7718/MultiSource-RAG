@@ -141,18 +141,38 @@ The Streamlit interface allows users to:
 MultiSource_RAG/
 │
 ├── backend/
-│   └── retrival/
-│       ├── query_router.py
-│       ├── multi_source_retriever.py
-│       ├── result_merge.py
-│       └── answer_generator.py
+│   │
+│   ├── ingestion/
+│   │   ├── __init__.py
+│   │   ├── document_loader.py
+│   │   ├── chunking.py
+│   │   └── embedding.py
+│   │
+│   ├── retrival/
+│   │   ├── __init__.py
+│   │   ├── query_router.py
+│   │   ├── multi_source_retriever.py
+│   │   ├── result_merge.py
+│   │  
+│   │
+│   ├── sources/
+│   │   ├── __init__.py
+│   │   ├── local_sources.py
+│   │   └── api_sources.py
+│   │
+│   └── data/
+│       └── faiss_index/
+│           └── FAISS index files
 │
 ├── documents/
-│   └── Your knowledge documents
+│   ├── leave_policy.pdf
+│   ├── refund_policy.txt
+│   └── technical.csv
 │
 ├── streamlit_app.py
 ├── requirements.txt
 ├── .env
+├── .gitignore
 └── README.md
 ```
 
