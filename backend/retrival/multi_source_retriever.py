@@ -15,6 +15,7 @@ from backend.sources.api_sources import (
 )
 from backend.retrival.result_merge import process_results
 from backend.generation.ans_generator import generate_answer
+from backend.retrival.query_router import route_query
 
 
 FAISS_DIR = PROJECT_ROOT / "backend" / "data" / "faiss_index"
@@ -81,6 +82,7 @@ def retrieve_weather(city: str):
 
    
 
+
 def main():
 
     print("\n===== MULTI-SOURCE AI ASSISTANT =====")
@@ -90,7 +92,6 @@ def main():
     while True:
 
         user_input = input("You: ").strip()
-       
 
         if user_input.lower() in ["exit", "quit"]:
             print("Assistant: Goodbye!")
@@ -112,59 +113,61 @@ def main():
 
             print(f"\nProcessing question {index}: {query}")
 
-            stage = "source retrieval"
-
             try:
+                # STEP 3: Route the query
+                routing = route_query(query)
+
+                print("Selected source:", routing.source)
+                # print("Detected city:", routing.city)
+
                 local_results = []
                 api_results = None
 
-                # STEP 3: Select appropriate source
-                if "weather" in query.lower():
-
-                    stage = "weather API"
-
-                    city = extract_city_from_query(query)
-                    api_results = retrieve_weather(city)
-
-                else:
-
-                    stage = "FAISS retrieval"
+                # STEP 4: Retrieve from selected sources
+                if routing.source in ["local", "both"]:
 
                     local_results = retrieve_local_documents(
                         query=query,
                         k=3
                     )
 
-                # STEP 4: Merge retrieved data
-                stage = "result merging"
+                if routing.source in ["api", "both"]:
 
+                    city = routing.city
+
+                    if not city:
+                        raise ValueError(
+                            "Please specify a city for weather information."
+                        )
+
+                    api_results = retrieve_weather(city)
+
+                # STEP 5: Merge retrieved data
                 merged_result = process_results(
                     local_results=local_results,
                     api_results=api_results
                 )
 
-                # STEP 5: Generate answer
-                stage = "OpenAI answer generation"
-
-                answer = generate_answer(
+                # STEP 6: Generate final answer
+                final_answer = generate_answer(
                     query=query,
                     context=merged_result["response"]
                 )
 
                 final_answers.append(
-                    f"Q{index}: {query}\nAnswer: {answer}"
+                    f"Q{index}: {query}\nAnswer: {final_answer}"
                 )
 
             except Exception as error:
 
-                print(f"Error during {stage}: {error}")
+                print("Error:", error)
 
                 final_answers.append(
                     f"Q{index}: {query}\n"
-                    f"Answer: Unable to process this question."
+                    "Answer: Unable to process this question."
                 )
 
-        # STEP 6: Display all answers
+        # STEP 7: Display all answers
         print("\n========== FINAL RESPONSE ==========")
 
         for answer in final_answers:
@@ -175,4 +178,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

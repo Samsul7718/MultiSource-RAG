@@ -11,6 +11,5 @@ python-dotenv==1.2.4
 tiktoken==0.14.0
 numpy==2.3.5
 sentence-transformers==6.3.0
-# fastapi
-# uvicorn[standard]
 requests
+streamlit==1.30.0
