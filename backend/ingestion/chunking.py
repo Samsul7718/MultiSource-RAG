@@ -19,8 +19,8 @@ def split_documents(documents):
     )
 
     chunks = splitter.split_documents(documents)
-
     return chunks
+
 def main():
     documents = load_local_documents()
     chunks = split_documents(documents)

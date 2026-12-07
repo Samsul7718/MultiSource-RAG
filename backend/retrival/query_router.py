@@ -18,13 +18,11 @@ class QueryRoute(BaseModel):
         description="City name if the query requires weather information."
     )
 
-
 # 2. Initialize OpenAI
 llm = ChatOpenAI(
     model="gpt-4o-mini",
     temperature=0
 )
-
 
 # 3. Define router prompt
 router_prompt = ChatPromptTemplate.from_messages([
@@ -63,13 +61,10 @@ router_prompt = ChatPromptTemplate.from_messages([
     )
 ])
 
-
 # 4. Create structured router
 router_chain = (
-    router_prompt
-    | llm.with_structured_output(QueryRoute)
+    router_prompt | llm.with_structured_output(QueryRoute)
 )
-
 
 # 5. Routing function
 def route_query(query: str) -> QueryRoute:

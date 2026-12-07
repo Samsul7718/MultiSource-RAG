@@ -21,6 +21,15 @@ from backend.retrival.query_router import route_query
 FAISS_DIR = PROJECT_ROOT / "backend" / "data" / "faiss_index"
 
 
+def split_questions(user_input: str) -> list[str]:
+
+    questions = re.split(r"[?!;\n]+|\.", user_input)
+
+    return [
+        question.strip()
+        for question in questions
+        if question.strip()
+    ]
 def retrieve_local_documents(query: str, k: int = 3):
     embeddings = get_embedding_model()
 
@@ -36,31 +45,6 @@ def retrieve_local_documents(query: str, k: int = 3):
     )
 
     return results
-
-def extract_city_from_query(query: str) -> str:
-    patterns = [
-        r"weather\s+(?:in|at|for)\s+(.+?)(?:\?|$)",
-        r"(?:in|at)\s+(.+?)\s+weather(?:\?|$)",
-    ]
-
-    for pattern in patterns:
-        match = re.search(pattern, query, re.IGNORECASE)
-
-        if match:
-            return match.group(1).strip()
-
-    raise ValueError("Please mention a city in your weather question.")
-
-def split_questions(user_input: str) -> list[str]:
-
-    questions = re.split(r"[?!;\n]+|\.", user_input)
-
-    return [
-        question.strip()
-        for question in questions
-        if question.strip()
-    ]
-
 def retrieve_weather(city: str):
 
     location = get_city_coordinates(city)
@@ -80,7 +64,19 @@ def retrieve_weather(city: str):
         "units": weather["current_units"],
     }
 
-   
+def extract_city_from_query(query: str) -> str:
+    patterns = [
+        r"weather\s+(?:in|at|for)\s+(.+?)(?:\?|$)",
+        r"(?:in|at)\s+(.+?)\s+weather(?:\?|$)",
+    ]
+
+    for pattern in patterns:
+        match = re.search(pattern, query, re.IGNORECASE)
+
+        if match:
+            return match.group(1).strip()
+
+    raise ValueError("Please mention a city in your weather question.")   
 
 
 def main():
@@ -118,7 +114,6 @@ def main():
                 routing = route_query(query)
 
                 print("Selected source:", routing.source)
-                # print("Detected city:", routing.city)
 
                 local_results = []
                 api_results = None

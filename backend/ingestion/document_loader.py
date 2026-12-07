@@ -60,9 +60,7 @@ def load_local_documents():
 
     return documents
 
-
-if __name__ == "__main__":
-
+def main():
     docs = load_local_documents()
 
     print(f"\nTotal document parts loaded: {len(docs)}")
@@ -71,3 +69,6 @@ if __name__ == "__main__":
         print(f"\nDocument {index}")
         print("Content:", doc.page_content[:200])
         print("Metadata:", doc.metadata)
+
+if __name__ == "__main__":
+    main()
